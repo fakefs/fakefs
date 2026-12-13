@@ -2075,6 +2075,7 @@ class FakeFSTest < Minitest::Test
     :beep,
     :cooked, :cooked!,
     :cursor, :cursor=,
+    :console_input_events, :hide_cursor, :show_cursor, :input_pending?,
     :echo?, :echo=, :noecho,
     :goto,
     :iflush, :ioflush, :oflush,
