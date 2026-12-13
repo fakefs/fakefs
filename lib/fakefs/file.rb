@@ -1044,7 +1044,9 @@ module FakeFS
     end
 
     def check_file_existence!
-      raise Errno::ENOENT, @path.to_s unless @file
+      if @file.nil? || (@file.is_a?(FakeSymlink) && !File.exist?(@path))
+        raise Errno::ENOENT, @path.to_s
+      end
     end
 
     def file_creation_mode?

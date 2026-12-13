@@ -305,6 +305,7 @@ class FakeFSTest < Minitest::Test
     perform_with_both_string_paths_and_pathnames do
       File.symlink(string_or_pathname('/foo'), sympath = string_or_pathname('/bar'))
       refute File.exist?(string_or_pathname('/bar'))
+      assert_raises(Errno::ENOENT) { File.open(sympath, File::RDONLY) }
       FileUtils.rm(sympath)
     end
   end
