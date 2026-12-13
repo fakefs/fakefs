@@ -227,14 +227,38 @@ class PathnameTest < Minitest::Test
     assert_equal @pathname.path, @path
   end
 
+  def test_birthtime_follows_links_and_supports_directories
+    File.write('/target', 'data')
+    @pathname.make_symlink('/target')
+    assert_equal File.stat('/target').birthtime, @pathname.birthtime
+    assert_equal File.stat('/').birthtime, Pathname.new('/').birthtime
+  end
+
+  def test_lutime_changes_link_times_without_touching_the_target
+    File.write('/target', 'data')
+    @pathname.make_symlink('/target')
+    before = @pathname.stat
+    assert_equal 1, @pathname.lutime(Time.at(100), Time.at(200))
+    assert_equal Time.at(100), @pathname.lstat.atime
+    assert_equal Time.at(200), @pathname.lstat.mtime
+    assert_equal before.atime, @pathname.atime
+    assert_equal before.mtime, @pathname.mtime
+  end
+
+  def test_lutime_works_on_dangling_links
+    @pathname.make_symlink('missing')
+    @pathname.lutime(100, 200)
+    assert_equal Time.at(200), @pathname.lstat.mtime
+    assert_raises(Errno::ENOENT) { @pathname.birthtime }
+  end
+
   def test_implements_all_methods
     FakeFS.deactivate!
     real = ::Pathname.instance_methods(false)
     FakeFS.activate!
     fake = Pathname.instance_methods(false)
-    todo = [:birthtime, :lutime]
     deprecated = [:untaint, :taint]
-    missing = real - fake - todo - deprecated
+    missing = real - fake - deprecated
     assert_equal [], missing
   end
 end
