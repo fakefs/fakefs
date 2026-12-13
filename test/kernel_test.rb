@@ -12,7 +12,7 @@ class KernelTest < Minitest::Test
   end
 
   def test_can_exec_normally
-    skip if RUBY_VERSION >= '4.0'
+    skip 'Ruby 4.0 removed open("|cmd"), delete this test once ruby < 4 is no longer supported' if RUBY_VERSION >= '4.0'
     silence_warnings do
       out = open("|echo 'foo'")
       assert_equal "foo\n", out.gets
@@ -20,7 +20,7 @@ class KernelTest < Minitest::Test
   end
 
   def test_fake_kernel_can_create_subprocesses
-    skip if RUBY_VERSION >= '4.0'
+    skip 'Ruby 4.0 removed open("|cmd"), delete this test once ruby < 4 is no longer supported' if RUBY_VERSION >= '4.0'
     FakeFS do
       silence_warnings do
         out = open("|echo 'foo'")
@@ -57,7 +57,7 @@ class KernelTest < Minitest::Test
   end
 
   def test_can_exec_normally2
-    skip if RUBY_VERSION >= '4.0'
+    skip 'Ruby 4.0 removed open("|cmd"), delete this test once ruby < 4 is no longer supported' if RUBY_VERSION >= '4.0'
     silence_warnings do
       out = open("|echo 'foo'")
       assert_equal "foo\n", out.gets

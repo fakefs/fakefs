@@ -756,7 +756,7 @@ module FakeFS
     def advise(_advice, _offset = 0, _len = 0); end
 
     def self.write(filename, contents, offset = nil, **open_args)
-      mode = offset ? 'r+' : 'w'
+      mode = offset ? 'r+b' : 'w'
       if open_args[:open_args]
         # see open_key_args
         # todo: foreach, readlines, read also use it
