@@ -1903,6 +1903,17 @@ class FakeFSTest < Minitest::Test
     assert_equal ['/one/five.rb', '/one/two'], Dir['/one/**']
   end
 
+  def test_dir_recursive_glob_includes_symlinks_without_following_them
+    FileUtils.mkdir_p '/one/nested'
+    FileUtils.touch '/one/nested/file'
+    File.symlink 'nested', '/one/link'
+    File.symlink 'missing', '/one/nested/dangling'
+    File.symlink 'nested/file', '/one/.hidden'
+
+    assert_equal ['/one/link', '/one/nested', '/one/nested/dangling', '/one/nested/file'],
+                 Dir.glob('/one/**/*', File::FNM_CASEFOLD)
+  end
+
   def test_dir_glob_ending_in_group_and_wildcard
     FileUtils.mkdir_p '/tmp/python-3.4.1'
     FileUtils.mkdir_p '/tmp/python-2.7.8'
