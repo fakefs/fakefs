@@ -2870,6 +2870,19 @@ class FakeFSTest < Minitest::Test
     list.each { |fp| assert(File.exist?(fp)) }
   end
 
+  def test_touch_creates_the_missing_target_of_a_relative_symlink
+    FileUtils.mkdir_p '/home'
+    File.symlink 'target', '/home/link'
+    File.symlink 'home/link', '/chain'
+
+    FileUtils.touch('/chain', mtime: Time.at(123))
+
+    assert File.symlink?('/chain')
+    assert File.symlink?('/home/link')
+    assert_equal 0, File.size('/home/target')
+    assert_equal Time.at(123), File.mtime('/home/target')
+  end
+
   def test_touch_does_not_work_if_the_dir_path_cannot_be_found
     perform_with_both_string_paths_and_pathnames do
       assert_raises(Errno::ENOENT) do

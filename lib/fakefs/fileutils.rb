@@ -275,7 +275,17 @@ module FakeFS
 
     def touch(list, options = {})
       Array(list).each do |f|
-        if (fs = FileSystem.find(f))
+        seen = {}
+        fs = FileSystem.find(f)
+        while fs.is_a?(FakeSymlink)
+          raise Errno::ELOOP, f.to_s if seen[fs]
+
+          seen[fs] = true
+          f = File.expand_path(fs.target.to_s, fs.parent.to_s)
+          fs = FileSystem.find(f)
+        end
+
+        if fs
           now = Time.now
           fs.mtime = options[:mtime] || now
           fs.atime = now
