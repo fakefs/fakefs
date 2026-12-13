@@ -1,4 +1,5 @@
 ## Next
+- Fix `File.open` raising `NoMethodError` instead of `Errno::ENOENT` when reading a dangling symlink
 
 ## 3.2.0
 - fix irb being needed
