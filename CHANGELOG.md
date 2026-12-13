@@ -1,4 +1,6 @@
 ## Next
+
+## 3.3.0
 - Fix `File.open` raising `NoMethodError` instead of `Errno::ENOENT` when reading a dangling symlink
 
 ## 3.2.0
