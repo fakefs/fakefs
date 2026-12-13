@@ -498,7 +498,6 @@ class FakeFSTest < Minitest::Test
     assert_equal 2, File.write('filename', 'hi')
     assert_equal 2, File.write('filename', 'hi', 8)
     assert_equal 8, File.write('filename', 'hi', encoding: Encoding::UTF_32LE)
-    skip 'raises "ASCII incompatible encoding needs binmode"'
     # IO.open validates encoding, but IO.write seems to bypass this check
     # not possible to do that with StringIO
     assert_equal 8, File.write('filename', 'hi', 2, encoding: Encoding::UTF_32LE)
