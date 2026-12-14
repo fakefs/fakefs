@@ -131,6 +131,46 @@ module FakeFS
       end
     end
 
+    def realpath(path, basedir, allow_missing:)
+      path = File.path(path)
+      raise Errno::ENOENT, path if path.empty? && !allow_missing
+
+      if !basedir.nil? && !path.start_with?('/')
+        basedir = File.path(basedir)
+        path = File.join(basedir, path) unless allow_missing && basedir.empty?
+      end
+      path = File.join(Dir.pwd, path) unless path.start_with?('/')
+
+      # Expand links before processing '..', which may refer to a different parent.
+      parts = path.split('/', -1)
+      node = fs
+      links = 0
+      while (part = parts.shift)
+        next if part.empty? || part == '.'
+        if part == '..'
+          node = node.parent || fs
+          next
+        end
+
+        raise Errno::ENOTDIR, path unless node.is_a?(FakeDir)
+        entry = node[part]
+        return File.join(node.to_s, part) if !entry && allow_missing && parts.empty?
+        raise Errno::ENOENT, path unless entry
+
+        if entry.is_a?(FakeSymlink)
+          links += 1
+          raise Errno::ELOOP, path if links > 40
+
+          target = entry.target.to_s
+          node = fs if target.start_with?('/')
+          parts.unshift(*target.split('/', -1))
+        else
+          node = entry
+        end
+      end
+      node.to_s
+    end
+
     def current_dir
       find('.')
     end

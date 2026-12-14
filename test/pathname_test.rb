@@ -27,6 +27,34 @@ class PathnameTest < Minitest::Test
     assert @pathname.exist?
   end
 
+  def test_realpath_resolves_links_before_parent_directories
+    FileUtils.mkdir_p('/workspace/project/src')
+    File.symlink('project/src', '/workspace/link')
+    File.symlink('/workspace/link', '/shortcut')
+
+    assert_equal Pathname.new('/workspace/project'), Pathname.new('/shortcut/..').realpath
+    assert_equal Pathname.new('/workspace/project/src'), Pathname.new('link').realpath('/workspace')
+  end
+
+  def test_realdirpath_allows_only_the_last_component_to_be_missing
+    Dir.mkdir('/workspace')
+    Dir.chdir('/workspace') do
+      File.symlink('missing', 'link')
+
+      assert_equal Pathname.new('/workspace/missing'), Pathname.new('link').realdirpath
+      assert_raises(Errno::ENOENT) { Pathname.new('link').realpath }
+      assert_raises(Errno::ENOENT) { Pathname.new('missing/file').realdirpath }
+    end
+  end
+
+  def test_realpath_rejects_non_directories_and_symlink_loops
+    File.write('/file', '')
+    File.symlink('loop', '/loop')
+
+    assert_raises(Errno::ENOTDIR) { Pathname.new('/file/child').realpath }
+    assert_raises(Errno::ELOOP) { Pathname.new('/loop').realpath }
+  end
+
   def test_root_check_returns_correct_value
     refute @pathname.root?
     root_path = Pathname.new('/')
