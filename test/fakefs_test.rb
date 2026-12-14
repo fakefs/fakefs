@@ -2184,6 +2184,10 @@ class FakeFSTest < Minitest::Test
       CSV.read('test.csv')
     rescue ArgumentError # "unknown encoding name - bom|utf-8"
       defined?(JRUBY_VERSION) ? skip : raise
+    rescue FrozenError => e
+      raise unless defined?(JRUBY_VERSION) && e.message.include?('"bom|utf-8"')
+
+      skip 'JRuby StringIO tries to modify the frozen BOM encoding name used by CSV'
     end
 
     assert result.is_a?(Array)
@@ -4449,8 +4453,14 @@ class FakeFSTest < Minitest::Test
     File.open('foo', 'rb:UTF-32LE') do |f|
       assert_equal 'hi'.encode('UTF-32LE'), f.read
     end
-    File.open('foo', 'r:UTF-32LE', binmode: true) do |f|
-      assert_equal 'hi'.encode('UTF-32LE'), f.read
+    begin
+      File.open('foo', 'r:UTF-32LE', binmode: true) do |f|
+        assert_equal 'hi'.encode('UTF-32LE'), f.read
+      end
+    rescue ArgumentError => e
+      raise unless defined?(JRUBY_VERSION) && e.message == 'ASCII incompatible encoding needs binmode'
+
+      skip 'JRuby StringIO rejects UTF-32LE with binmode passed separately from the mode string'
     end
 
     skip 'Encoding is not supported natively by StringIO' if RUBY_PLATFORM == "java"
@@ -4485,7 +4495,13 @@ class FakeFSTest < Minitest::Test
     assert_equal 8, File.write('foo', 'hi', mode: 'w:UTF-32LE')
     assert_equal "h\u0000\u0000\u0000i\u0000\u0000\u0000", File.read('foo')
     assert_equal 'hi'.encode('UTF-32LE'), File.read('foo', mode: 'rb:UTF-32LE')
-    assert_equal 'hi'.encode('UTF-32LE'), File.read('foo', binmode: true, mode: 'r:UTF-32LE')
+    begin
+      assert_equal 'hi'.encode('UTF-32LE'), File.read('foo', binmode: true, mode: 'r:UTF-32LE')
+    rescue ArgumentError => e
+      raise unless defined?(JRUBY_VERSION) && e.message == 'ASCII incompatible encoding needs binmode'
+
+      skip 'JRuby StringIO rejects UTF-32LE with binmode passed separately from the mode string'
+    end
 
     skip 'Encoding is not supported natively by StringIO' if RUBY_PLATFORM == "java"
     assert_raises ArgumentError do
