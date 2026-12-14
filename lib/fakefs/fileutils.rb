@@ -275,6 +275,7 @@ module FakeFS
 
     def touch(list, options = {})
       Array(list).each do |f|
+        # Follow each link relative to its parent to create the target of a dangling link.
         seen = {}
         fs = FileSystem.find(f)
         while fs.is_a?(FakeSymlink)
