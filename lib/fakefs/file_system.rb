@@ -24,6 +24,9 @@ module FakeFS
 
     # Finds files/directories using the exact path, without expanding globs.
     def find(path, dir: nil)
+      path = RealFile.path(path)
+      return nil if path.empty?
+
       parts = path_parts(normalize_path(path, dir: dir))
       return fs if parts.empty? # '/'
 
