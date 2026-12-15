@@ -71,6 +71,10 @@ FakeFS do
 end
 ```
 
+Changes made in a `FakeFS` block are visible in later `FakeFS` blocks. To give a
+test an empty fake filesystem, use `FakeFS.with_fresh`, which clears the existing
+fake filesystem before running the block. See the [RSpec example](#rspec) below.
+
 Mocking IO methods
 ------------------
 
