@@ -204,6 +204,10 @@ FakeFS replaces File and FileUtils, but is not a filesystem replacement, so gems
 that use strange commands or C might circumvent it.  For example, the `sqlite3`
 gem will completely ignore any faked filesystem.
 
+In IRB, use `require 'fakefs/safe'` and `FakeFS.activate!` when you need
+the fake filesystem. Run `FakeFS.deactivate!` before exiting IRB so it can
+save its history to the real filesystem.
+
 Speed?
 ------
 
