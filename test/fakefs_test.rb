@@ -234,6 +234,14 @@ class FakeFSTest < Minitest::Test
     end
   end
 
+  def test_empty_paths_do_not_refer_to_the_current_directory
+    perform_with_both_string_paths_and_pathnames do
+      path = string_or_pathname('')
+
+      assert_equal [false, false], [File.exist?(path), File.directory?(path)]
+    end
+  end
+
   def test_handles_pathnames
     perform_with_both_string_paths_and_pathnames do
       path = string_or_pathname('/path/to/dir')
