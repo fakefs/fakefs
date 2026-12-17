@@ -1876,6 +1876,20 @@ class FakeFSTest < Minitest::Test
     assert_equal ['/'], Dir['/']
   end
 
+  def test_dir_glob_preserves_dot_slash_prefix
+    FileUtils.mkdir_p '/path'
+    FileUtils.touch ['/file1', '/path/file2']
+
+    Dir.chdir('/') do
+      assert_equal ['./file1', '/file1'], Dir.glob(['./file*', '/file*'])
+      assert_equal ['./file2'], Dir.glob('./file*', base: 'path')
+    end
+
+    Dir.chdir('/path') do
+      assert_equal ['./file2'], Dir['./file*']
+    end
+  end
+
   def test_dir_glob_takes_optional_flags
     FileUtils.touch '/.foo'
     assert_equal ['/.foo', '/tmp'], Dir.glob('/*', File::FNM_DOTMATCH)
