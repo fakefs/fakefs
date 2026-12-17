@@ -712,8 +712,8 @@ module FakeFS
       @file.gid = group_int
     end
 
-    def self.realpath(*args)
-      RealFile.realpath(*args)
+    def self.realpath(path, basedir = nil)
+      FileSystem.realpath(path, basedir, allow_missing: false)
     end
 
     def binmode?
@@ -749,8 +749,8 @@ module FakeFS
       File.size(@path)
     end
 
-    def self.realdirpath(*args)
-      RealFile.realdirpath(*args)
+    def self.realdirpath(path, basedir = nil)
+      FileSystem.realpath(path, basedir, allow_missing: true)
     end
 
     def advise(_advice, _offset = 0, _len = 0); end
