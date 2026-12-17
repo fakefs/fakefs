@@ -389,6 +389,10 @@ module FakeFS
         File.file?(@file)
       end
 
+      def owned?
+        uid == Process.euid
+      end
+
       def ftype
         return 'link' if symlink?
         return 'directory' if directory?
