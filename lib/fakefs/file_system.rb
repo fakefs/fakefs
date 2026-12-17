@@ -86,9 +86,9 @@ module FakeFS
         target_path = target ? f.gsub(path, target) : f
 
         if RealFile.symlink?(f)
-          FileUtils.ln_s(RealFile.readlink(f), f)
+          FileUtils.ln_s(RealFile.readlink(f), target_path)
         elsif RealFile.file?(f)
-          FileUtils.mkdir_p(File.dirname(f))
+          FileUtils.mkdir_p(File.dirname(target_path))
           File.open(target_path, File::WRITE_ONLY) do |g|
             g.print RealFile.read(f)
           end

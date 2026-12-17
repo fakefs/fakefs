@@ -2818,6 +2818,19 @@ class FakeFSTest < Minitest::Test
     assert_equal ['.', '..', 'foo'], Dir.entries(real_file_sandbox('subdir2/.bar/baz/.quux'))
   end
 
+  def test_clone_relative_directory_to_root
+    FakeFS::FileSystem.clear
+    act_on_real_fs do
+      FileUtils.mkdir_p(real_file_sandbox('foo/bar'))
+      File.write(real_file_sandbox('foo/bar/baz'), 'nested payload')
+    end
+
+    RealDir.chdir(real_file_sandbox) { FakeFS::FileSystem.clone('foo', '/') }
+
+    assert_equal 'nested payload', File.read('/bar/baz')
+    assert_equal ['/bar', '/bar/baz'], Dir['**/*'].sort
+  end
+
   def test_clone_with_file_symlinks
     original = real_file_sandbox('subdir/test-file')
     symlink  = real_file_sandbox('subdir/test-file.txt')
