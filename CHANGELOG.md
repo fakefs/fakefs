@@ -1,5 +1,13 @@
 ## Next
 
+## 3.4.0
+- Include symlinks in recursive wildcard `Dir.glob` results
+- `FileUtils.touch` creates the missing target of a dangling symlink
+- `File.realpath` and `File.realdirpath` resolve within FakeFS
+- `Dir.glob` preserves explicit `./` prefixes in results
+- Treat empty paths as missing in exact lookup
+- Docs: filesystem state across FakeFS blocks, keeping IRB history
+
 ## 3.3.0
 - Fix `File.open` raising `NoMethodError` instead of `Errno::ENOENT` when reading a dangling symlink
 
