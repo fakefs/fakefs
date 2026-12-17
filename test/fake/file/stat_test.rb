@@ -34,6 +34,17 @@ class FakeFileStatTest < Minitest::Test
     end
   end
 
+  def test_stat_should_report_ownership_at_the_time_of_the_snapshot
+    File.write('foo', 'bar')
+    File.chown(Process.euid, nil, 'foo')
+    stat = File.stat('foo')
+    assert stat.owned?
+
+    File.chown(Process.euid + 1, nil, 'foo')
+    refute File.stat('foo').owned?
+    assert stat.owned?
+  end
+
   def test_stat_should_report_on_symlink_pointer
     File.open('foo', 'w') { |f| f << 'some content' }
     File.symlink 'foo', 'my_symlink'
