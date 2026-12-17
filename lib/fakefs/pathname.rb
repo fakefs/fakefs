@@ -666,6 +666,11 @@ module FakeFS
       File.atime(@path)
     end
 
+    # See <tt>File.birthtime</tt>.  Returns creation time.
+    def birthtime
+      File.birthtime(@path)
+    end
+
     # See <tt>File.ctime</tt>.
     # Returns last (directory entry, not file) change time.
     def ctime
@@ -752,6 +757,11 @@ module FakeFS
     # See <tt>File.truncate</tt>.  Truncate the file to +length+ bytes.
     def truncate(length)
       File.truncate(@path, length)
+    end
+
+    # See <tt>File.lutime</tt>.  Update times without following symbolic links.
+    def lutime(atime, mtime)
+      File.lutime(atime, mtime, @path)
     end
 
     # See <tt>File.utime</tt>.  Update the access and modification times.
