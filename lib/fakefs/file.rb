@@ -269,8 +269,6 @@ module FakeFS
     def self.delete(*files)
       files.each do |file|
         file_name = (file.instance_of?(FakeFS::File) ? file.path : file.to_s)
-        raise Errno::ENOENT, file_name unless exist?(file_name)
-
         FileUtils.rm(file_name)
       end
 

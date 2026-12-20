@@ -3669,6 +3669,13 @@ class FakeFSTest < Minitest::Test
     refute File.exist?('/bar')
   end
 
+  def test_unlink_removes_a_dangling_symlink
+    File.symlink('missing', '/link')
+
+    assert_equal 1, File.unlink('/link')
+    refute File.symlink?('/link')
+  end
+
   def test_delete_works_with_symlink_source
     FileUtils.touch('/foo')
     File.symlink('/foo', '/bar')
