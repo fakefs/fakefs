@@ -50,6 +50,12 @@ module FakeFS
       end
     end
 
+    # Keep the spelling of each match separate from the directory being searched.
+    # Expanding the whole pattern first would collapse even "missing/..".
+    def glob_with_parent(path, flags, base, sort:)
+      glob_from(nil, path, flags, sort, base: base)
+    end
+
     def add(path, object = FakeDir.new)
       parts = path_parts(normalize_path(path))
 
@@ -190,6 +196,56 @@ module FakeFS
       else
         find_recurser(match, parts, find_flags, gave_char_class)
       end
+    end
+
+    def glob_from(dir, path, flags, sort, base: nil, first_match: true)
+      # Expand alternatives in order, sorting only within each alternative.
+      if (group = path[/\A(?<group>\{(?:[^{}]|\g<group>)*\})/])
+        tail = path.delete_prefix(group)
+        return Globber.expand(group).flat_map do |choice|
+          glob_from(dir, choice + tail, flags, sort, base: base, first_match: first_match)
+        end
+      end
+
+      if dir.nil?
+        return [] if path.empty? && !base
+        dir = path.start_with?('/') ? fs : find(base || Dir.pwd)
+      end
+      dir = find(realpath(dir.to_s, nil, allow_missing: false)) if dir.is_a?(FakeSymlink)
+      return [] unless dir.is_a?(FakeDir)
+
+      pattern, separator, rest = path.partition('/')
+      if pattern == '**' && !separator.empty?
+        return [] if path_parts(rest).include?('..')
+        rest = rest.delete_prefix('**/') while rest.start_with?('**/')
+        paths = glob_from(dir, rest, flags, sort, first_match: first_match)
+        dir.entries.each do |child|
+          next unless child.is_a?(FakeDir) && File.fnmatch?('*', child.name, flags)
+          glob_from(child, path, flags, sort, first_match: false).each { |name| paths << "#{child.name}/#{name}" }
+        end
+        return sort ? paths.sort_by { |name| name.split('/') } : paths
+      end
+
+      if ['', '.', '..'].include?(pattern)
+        target = pattern == '..' ? (dir.parent || fs) : dir
+        return [pattern] if separator.empty?
+        return glob_from(target, rest, flags, sort, first_match: first_match).map { |name| "#{pattern}/#{name}" }
+      end
+
+      names = dir.entries.map(&:name)
+      # Only the first wildcard in a pattern can match the current directory.
+      names.unshift('.') if first_match
+      names.select! { |name| File.fnmatch?(pattern, name, flags | File::FNM_EXTGLOB) }
+      names.sort! if sort
+      return names if separator.empty?
+
+      literal = first_match && !pattern.match?(/[*?\[]/)
+      names.flat_map do |name|
+        child = name == '.' ? dir : dir[name]
+        glob_from(child, rest, flags, sort, first_match: literal).map { |suffix| "#{name}/#{suffix}" }
+      end
+    rescue Errno::ENOENT, Errno::ENOTDIR, Errno::ELOOP
+      []
     end
 
     def find_with_glob_recurser(dir, parts, find_flags = 0, gave_char_class = false)

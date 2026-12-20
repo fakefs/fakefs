@@ -1869,6 +1869,26 @@ class FakeFSTest < Minitest::Test
     end
   end
 
+  def test_dir_glob_preserves_parent_components
+    FileUtils.mkdir_p '/tree/child'
+    FileUtils.touch '/tree/file'
+
+    Dir.chdir('/tree/child') do
+      assert_equal ['..'], Dir['..']
+      assert_equal ['../child', '../file'], Dir['../*']
+    end
+    assert_equal ['/tree/child/../file'], Dir['/tree/*/../file']
+    assert_equal [], Dir.glob('missing/../file', base: '/tree')
+  end
+
+  def test_dir_glob_follows_symlinks_before_parent_components
+    FileUtils.mkdir_p '/tree/child'
+    FileUtils.touch '/tree/file'
+    File.symlink('/tree/child', '/link')
+
+    assert_equal ['/link/../file'], Dir['/link/../file']
+  end
+
   def test_dir_glob_handles_root
     FileUtils.mkdir_p '/path'
 

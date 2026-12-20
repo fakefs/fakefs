@@ -1,4 +1,5 @@
 ## Next
+- Preserve parent directory components in `Dir.glob` matches
 
 ## 3.4.0
 - Include symlinks in recursive wildcard `Dir.glob` results

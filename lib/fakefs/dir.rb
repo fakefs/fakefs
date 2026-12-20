@@ -130,6 +130,10 @@ module FakeFS
     def self.glob(pattern, _flags = 0, flags: _flags, base: nil, sort: true, &block) # rubocop:disable Lint/UnderscorePrefixedVariableName
       pwd = FileSystem.normalize_path(base || Dir.pwd)
       matches_for_pattern = lambda do |matcher|
+        if matcher.to_s.match?(%r{(?:\A|[/,{])\.\.(?:[/,}]|\z)})
+          next FileSystem.glob_with_parent(matcher.to_s, flags, base, sort: sort)
+        end
+
         dot_prefix = matcher.to_s[%r{\A(?:\./)+}]
         directory_prefix = "#{pwd.delete_suffix('/')}/"
         matched = [FileSystem.find_with_glob(matcher, flags, true, dir: pwd) || []].flatten.map do |e|
