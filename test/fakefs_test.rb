@@ -2377,6 +2377,14 @@ class FakeFSTest < Minitest::Test
     end
   end
 
+  def test_chdir_preserves_the_current_directory_when_path_validation_fails
+    Dir.mkdir('/outer')
+    Dir.chdir('/outer') do
+      assert_raises(ArgumentError) { Dir.chdir("bad\0path") {} }
+      assert_equal '/outer', Dir.pwd
+    end
+  end
+
   def test_chdir_with_no_block_is_awesome
     FileUtils.mkdir_p '/path'
     Dir.chdir('/path')
