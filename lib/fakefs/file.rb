@@ -186,6 +186,7 @@ module FakeFS
     def self.readlink(path)
       symlink = FileSystem.find(path)
       raise Errno::ENOENT unless symlink
+      raise Errno::EINVAL unless symlink.is_a?(FakeSymlink)
       symlink.target
     end
 

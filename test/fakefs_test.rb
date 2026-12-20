@@ -3476,6 +3476,14 @@ class FakeFSTest < Minitest::Test
     assert !File.exist?('/foo')
   end
 
+  def test_readlink_on_non_symlinks_raises_EINVAL
+    FileUtils.touch('/file')
+    Dir.mkdir('/directory')
+
+    assert_raises(Errno::EINVAL) { File.readlink('/file') }
+    assert_raises(Errno::EINVAL) { File.readlink('/directory') }
+  end
+
   def test_readlink_non_existent_raises_ENOENT
     assert_raises(Errno::ENOENT) do
       File.readlink('does_not_exist')
