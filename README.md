@@ -238,8 +238,8 @@ Meta
 * Test: <https://github.com/fakefs/fakefs/actions?query=branch%3Amaster>
 * Gems: <https://rubygems.org/gems/fakefs>
 
-[0]: https://help.github.com/forking/
-[1]: https://help.github.com/send-pull-requests/
+[0]: https://docs.github.com/en/get-started/quickstart/fork-a-repo
+[1]: https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/proposing-changes-to-your-work-with-pull-requests/creating-a-pull-request
 
 Releasing
 ---------
