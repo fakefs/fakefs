@@ -4,9 +4,12 @@ module FakeFS
   # Fake symlink class
   class FakeSymlink
     attr_accessor :name, :target, :parent
+    attr_reader :link_metadata
 
     def initialize(target)
       @target = target
+      @link_metadata = FakeFile.new
+      @link_metadata.mode = 0o120777
     end
 
     def inspect
@@ -18,6 +21,7 @@ module FakeFS
     end
 
     def delete
+      @link_metadata.inode.free_inode_num
       parent.delete(self)
     end
 

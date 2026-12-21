@@ -85,12 +85,12 @@ module FakeFS
 
     def self.readable?(path)
       return false unless exist? path
-      File.lstat(path).readable?
+      File.stat(path).readable?
     end
 
     def self.writable?(path)
       return false unless exist? path
-      File.lstat(path).writable?
+      File.stat(path).writable?
     end
 
     [:mtime, :ctime, :atime].each do |time_method|
@@ -101,6 +101,19 @@ module FakeFS
           raise Errno::ENOENT, "No such file or directory - #{path}"
         end
       end
+    end
+
+    def self.lutime(atime, mtime, *paths)
+      now = Time.now
+      paths.each do |path|
+        node = FileSystem.find(path)
+        raise Errno::ENOENT, path.to_s unless node
+
+        node = node.link_metadata if node.is_a?(FakeSymlink)
+        node.atime = atime.nil? ? now : Time.at(atime)
+        node.mtime = mtime.nil? ? now : Time.at(mtime)
+      end
+      paths.size
     end
 
     def self.utime(atime, mtime, *paths)
@@ -356,11 +369,15 @@ module FakeFS
       attr_reader :ctime, :mtime, :atime, :mode, :uid, :gid, :birthtime
 
       def initialize(file, lstat = false)
-        raise(Errno::ENOENT, file.to_s) unless File.exist?(file)
+        @file = file
+        @fake_file = FileSystem.find(file)
+        if lstat && @fake_file.is_a?(FakeSymlink)
+          @link = @fake_file
+          @fake_file = @link.link_metadata
+        elsif !File.exist?(file)
+          raise Errno::ENOENT, file.to_s
+        end
 
-        @file      = file
-        @fake_file = FileSystem.find(@file)
-        @__lstat   = lstat
         @ctime     = @fake_file.ctime
         @mtime     = @fake_file.mtime
         @atime     = @fake_file.atime
@@ -443,8 +460,8 @@ module FakeFS
       end
 
       def size
-        if @__lstat && symlink?
-          @fake_file.target.size
+        if @link
+          @link.target.size
         else
           File.size(@file)
         end
@@ -790,11 +807,7 @@ module FakeFS
     end
 
     def self.birthtime(path)
-      if exist?(path)
-        FileSystem.find(path).birthtime
-      else
-        raise Errno::ENOENT
-      end
+      stat(path).birthtime
     end
 
     def birthtime
