@@ -1910,6 +1910,19 @@ class FakeFSTest < Minitest::Test
     end
   end
 
+  def test_dir_glob_keeps_absolute_patterns_absolute
+    FileUtils.mkdir_p ['/path/sub', '/path2']
+    FileUtils.touch ['/path/file', '/path2/file']
+
+    Dir.chdir('/path') do
+      assert_equal ['/path/file', '/path/sub'], Dir['/path/*']
+      assert_equal ['/path'], Dir['/path']
+      assert_equal ['/path2/file'], Dir['/path2/*']
+      assert_equal ['/path/file', 'sub'], Dir['{/path/file,sub}']
+      assert_equal ['/path/file'], Dir.glob('/path/f*', base: '/path')
+    end
+  end
+
   def test_dir_glob_takes_optional_flags
     FileUtils.touch '/.foo'
     assert_equal ['/.foo', '/tmp'], Dir.glob('/*', File::FNM_DOTMATCH)
