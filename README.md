@@ -218,17 +218,6 @@ Speed?
 <http://gist.github.com/156091>
 
 
-Contributing
-------------
-
-Once you've made your great commits:
-
-1. [Fork][0] FakeFS
-2. Create a topic branch - `git checkout -b my_branch`
-3. Push to your branch - `git push origin my_branch`
-5. Open a [Pull Request][1]
-5. That's it!
-
 Meta
 ----
 
@@ -237,9 +226,6 @@ Meta
 * Bugs: <https://github.com/fakefs/fakefs/issues>
 * Test: <https://github.com/fakefs/fakefs/actions?query=branch%3Amaster>
 * Gems: <https://rubygems.org/gems/fakefs>
-
-[0]: https://help.github.com/forking/
-[1]: https://help.github.com/send-pull-requests/
 
 Releasing
 ---------
