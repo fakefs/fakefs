@@ -136,17 +136,20 @@ module FakeFS
 
         dot_prefix = matcher.to_s[%r{\A(?:\./)+}]
         directory_prefix = "#{pwd.delete_suffix('/')}/"
-        matched = [FileSystem.find_with_glob(matcher, flags, true, dir: pwd) || []].flatten.map do |e|
-          path = e.to_s
-          pwd_regex = %r{\A#{pwd.gsub('+') { '\+' }}/?}
-          if dot_prefix && path == pwd
-            dot_prefix
-          elsif dot_prefix && path.start_with?(directory_prefix)
-            dot_prefix + path.delete_prefix(directory_prefix)
-          elsif pwd.match(%r{\A/?\z}) || !path.match(pwd_regex)
-            path
-          else
-            path.match(pwd_regex).post_match
+        matched = Globber.expand(matcher).flat_map do |expanded|
+          paths = [FileSystem.find_with_glob(expanded, flags, true, dir: pwd) || []].flatten.map(&:to_s)
+          next paths if expanded.start_with?('/') # absolute patterns have absolute matches
+
+          paths.map do |path|
+            if dot_prefix && path == pwd
+              dot_prefix
+            elsif dot_prefix && path.start_with?(directory_prefix)
+              dot_prefix + path.delete_prefix(directory_prefix)
+            elsif pwd.match?(%r{\A/?\z})
+              path
+            else
+              path.delete_prefix(pwd).delete_prefix('/')
+            end
           end
         end
         matched.sort! if sort
