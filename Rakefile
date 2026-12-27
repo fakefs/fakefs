@@ -2,9 +2,12 @@
 
 require 'bundler/setup'
 require 'bundler/gem_tasks'
-require 'rake/testtask'
 require 'bump/tasks'
 
+# move CHANGELOG.md "Unreleased" entries under the new version heading on bump
+Bump.changelog = true
+
+require 'rake/testtask'
 Rake::TestTask.new do |t|
   t.test_files = FileList['test/**/*test.rb']
   t.warning = true
