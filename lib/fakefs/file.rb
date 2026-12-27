@@ -338,8 +338,7 @@ module FakeFS
     end
 
     def self.binwrite(file, content, offset = nil)
-      mode = offset ? 'r+b:ASCII-8BIT' : 'wb:ASCII-8BIT'
-      File.write(file, content, offset, mode: mode)
+      File.write(file, content, offset, binmode: true)
     end
 
     def self.fnmatch?(pattern, path, flags = 0)
@@ -759,7 +758,7 @@ module FakeFS
     def advise(_advice, _offset = 0, _len = 0); end
 
     def self.write(filename, contents, offset = nil, **open_args)
-      mode = offset ? 'r+b' : 'w'
+      mode = offset ? RealFile::WRONLY | RealFile::CREAT : 'w'
       if open_args[:open_args]
         # see open_key_args
         # todo: foreach, readlines, read also use it
