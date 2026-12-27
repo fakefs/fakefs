@@ -1,4 +1,5 @@
 ## Next
+## 3.5.0
 - Preserve parent directory components in `Dir.glob` matches
 - `Dir.glob` returns absolute paths for an absolute pattern when it matches inside the current directory
 
