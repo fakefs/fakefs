@@ -3,7 +3,7 @@
 module FakeFS
   # Version module
   module Version
-    VERSION = '3.5.0'
+    VERSION = '3.5.1'
 
     def self.to_s
       VERSION

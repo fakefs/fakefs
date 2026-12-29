@@ -1,4 +1,5 @@
 ## Next
+## 3.5.1
 - `File.write` and `File.binwrite` create missing files when given an offset
 
 ## 3.5.0
