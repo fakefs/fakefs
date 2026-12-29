@@ -4361,6 +4361,14 @@ class FakeFSTest < Minitest::Test
     end
   end
 
+  def test_file_binwrite_creates_missing_file_at_offset
+    assert_equal 2, File.binwrite('first', "\xFF\x80".b, 0)
+    assert_equal "\xFF\x80".b, File.binread('first')
+
+    assert_equal 2, File.binwrite('second', "\xFF\x80".b, 3)
+    assert_equal "\0\0\0\xFF\x80".b, File.binread('second')
+  end
+
   def test_file_binwrite_writes_at_offset_and_does_not_truncate
     perform_with_both_string_paths_and_pathnames do
       target = string_or_pathname('testfile')
@@ -4672,6 +4680,14 @@ class FakeFSTest < Minitest::Test
 
     File.write('foo', 'bar')
     assert_equal File.read('foo'), 'bar'
+  end
+
+  def test_file_write_creates_missing_file_at_offset
+    assert_equal 2, File.write('first', "\xFF\x80".b, 0)
+    assert_equal "\xFF\x80".b, File.binread('first')
+
+    assert_equal 2, File.write('second', "\xFF\x80".b, 3)
+    assert_equal "\0\0\0\xFF\x80".b, File.binread('second')
   end
 
   def test_file_write_writes_at_offset_and_does_not_truncate
