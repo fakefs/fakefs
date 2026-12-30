@@ -42,6 +42,18 @@ module FakeFS
       result
     end
 
+    # A slash inside an alternative changes how many directories we traverse.
+    # Expand the whole group first, keeping any prefix and suffix on each path.
+    def expand_path_group(pattern)
+      pattern.scan(/(?<!\\)(?<group>\{(?:[^{}]|\g<group>)*\})/) do |group,|
+        next unless group.include?(File::SEPARATOR)
+
+        match = Regexp.last_match
+        return expand(group).map { |choice| match.pre_match + choice + match.post_match }
+      end
+      nil
+    end
+
     def path_components(pattern)
       pattern = pattern.to_s
 
@@ -83,8 +95,6 @@ module FakeFS
       end
 
       # This matches nested braces and attempts to do something correct most of the time
-      # There are known issues (i.e. {,*,*/*}) that cannot be resolved with out a total
-      # refactoring
       loop do
         break unless regex_body.gsub!(/(?<re>\{(?:(?>[^{}]+)|\g<re>)*\})/) do
           "(#{Regexp.last_match[1][1..-2].gsub(',', '|')})"
