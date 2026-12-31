@@ -108,6 +108,17 @@ class PathnameTest < Minitest::Test
     assert_equal 'ASCII-8BIT', @pathname.binread.encoding.name
   end
 
+  def test_io_readlines_and_each_line_accept_chomp
+    File.write(@path, "one\ntwo\n")
+
+    yielded = []
+    @pathname.each_line(chomp: true) { |line| yielded << line }
+    assert_equal ['one', 'two'], yielded
+    assert_equal ['one', 'two'], @pathname.each_line(chomp: true).to_a
+    assert_equal ['one', 'two'], @pathname.readlines(chomp: true)
+    assert_equal ["one\n", "two\n"], @pathname.readlines
+  end
+
   def test_io_readlines_returns_array_of_lines
     File.write(@path, "one\ntwo\nthree\n")
 
