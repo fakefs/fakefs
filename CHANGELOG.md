@@ -1,4 +1,5 @@
 ## Next
+## 3.6.0
 - Match brace alternatives spanning different directory depths in `Dir.glob`
 
 ## 3.5.1
