@@ -1,4 +1,6 @@
 ## Next
+- Match brace alternatives spanning different directory depths in `Dir.glob`
+
 ## 3.5.1
 - `File.write` and `File.binwrite` create missing files when given an offset
 

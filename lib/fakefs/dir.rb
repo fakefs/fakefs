@@ -134,6 +134,10 @@ module FakeFS
           next FileSystem.glob_with_parent(matcher.to_s, flags, base, sort: sort)
         end
 
+        if (alternatives = Globber.expand_path_group(matcher.to_s))
+          next alternatives.flat_map { |choice| matches_for_pattern.call(choice) }
+        end
+
         dot_prefix = matcher.to_s[%r{\A(?:\./)+}]
         directory_prefix = "#{pwd.delete_suffix('/')}/"
         matched = Globber.expand(matcher).flat_map do |expanded|

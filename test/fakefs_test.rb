@@ -1821,7 +1821,7 @@ class FakeFSTest < Minitest::Test
     assert_equal ['/path/bar', '/path/bar2'], Dir['/path/bar{2,}']
 
     assert_equal ['/path/bar', '/path/foo'], Dir['{/nowhere,/path/{foo,bar}}']
-    assert_equal ['/path/bar', '/path/foo'], Dir['{/nowhere,/path/{foo,{bar,bar2/baz}}}']
+    assert_equal ['/path/foo', '/path/bar', '/path/bar2/baz'], Dir['{/nowhere,/path/{foo,{bar,bar2/baz}}}']
 
     Dir.chdir '/path' do
       assert_equal ['foo'], Dir['foo']
@@ -1940,6 +1940,15 @@ class FakeFSTest < Minitest::Test
     Dir.chdir('/foo') do
       assert_equal ['one', 'two'], Dir.glob('*', base: 'bar')
     end
+  end
+
+  def test_dir_glob_expands_braces_across_directories_before_matching
+    FileUtils.mkdir_p '/pkg/nested/deeper'
+    FileUtils.touch ['/pkg/top.rb', '/pkg/nested/child.rb', '/pkg/nested/deeper/other.rb']
+
+    assert_equal ['top.rb', 'nested/child.rb'], Dir.glob('{,*,*/*}.rb', base: '/pkg')
+    assert_equal ['/pkg/top.rb', '/pkg/nested/child.rb'], Dir['/pkg/{*,nested/*}.rb']
+    assert_equal ['nested/child.rb', 'top.rb'], Dir.glob('{nested/,}*.rb', base: '/pkg')
   end
 
   def test_dir_glob_handles_recursive_globs
