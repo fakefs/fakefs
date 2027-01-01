@@ -123,7 +123,7 @@ require 'fakefs/safe'
 
 describe "my spec" do
   context "my context" do
-    it "does something to the filesystem"
+    it "does something to the filesystem" do
       FakeFS.with_fresh do
         # whatever it does
       end
