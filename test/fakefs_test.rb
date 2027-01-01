@@ -1295,6 +1295,65 @@ class FakeFSTest < Minitest::Test
     end
   end
 
+  def test_File_foreach_with_chomp
+    perform_with_both_string_paths_and_pathnames do
+      path = string_or_pathname('file.txt')
+      File.write(path, "flub\ndub\n\nshrub")
+
+      read_lines = []
+      File.foreach(path, chomp: true) { |line| read_lines << line }
+      assert_equal ['flub', 'dub', '', 'shrub'], read_lines
+      assert_equal ['flub', 'dub', '', 'shrub'], File.foreach(path, chomp: true).to_a
+      assert_equal ["flub\n", "dub\n", "\n", 'shrub'], File.foreach(path, chomp: false).to_a
+      FileUtils.rm(path)
+    end
+  end
+
+  def test_File_readlines_and_foreach_with_separator_and_limit
+    perform_with_both_string_paths_and_pathnames do
+      path = string_or_pathname('file.txt')
+      File.write(path, "a,bcd\n\ne")
+
+      [
+        [[','], ['a,', "bcd\n\ne"]],
+        [[''], ["a,bcd\n\n", 'e']],
+        [[nil], ["a,bcd\n\ne"]],
+        [[3], ['a,b', "cd\n", "\n", 'e']],
+        [[',', 1], ['a', ',', 'b', 'c', 'd', "\n", "\n", 'e']]
+      ].each do |args, lines|
+        assert_equal lines, File.readlines(path, *args), args.inspect
+        assert_equal lines, File.foreach(path, *args).to_a, args.inspect
+      end
+      assert_equal ['a', "bcd\n\ne"], File.readlines(path, ',', chomp: true)
+      FileUtils.rm(path)
+    end
+  end
+
+  def test_File_readlines_and_foreach_with_open_options
+    perform_with_both_string_paths_and_pathnames do
+      path = string_or_pathname('file.txt')
+      File.write(path, "flub\n")
+
+      assert_equal Encoding::ISO_8859_1, File.readlines(path, encoding: 'ISO-8859-1').first.encoding
+      assert_equal Encoding::ISO_8859_1, File.foreach(path, encoding: 'ISO-8859-1').first.encoding
+      assert_equal Encoding::BINARY, File.readlines(path, mode: 'rb').first.encoding
+      FileUtils.rm(path)
+    end
+  end
+
+  def test_File_readlines_and_foreach_on_missing_and_empty_files
+    perform_with_both_string_paths_and_pathnames do
+      path = string_or_pathname('file.txt')
+      assert_raises(Errno::ENOENT) { File.readlines(path, chomp: true) }
+      assert_raises(Errno::ENOENT) { File.foreach(path, chomp: true) { flunk } }
+
+      File.write(path, '')
+      assert_equal [], File.readlines(path, ',')
+      assert_equal [], File.foreach(path, chomp: true).to_a
+      FileUtils.rm(path)
+    end
+  end
+
   def test_file_ftype_is_equal_to_file_lstat_ftype
     perform_with_both_string_paths_and_pathnames do
       File.open(path = string_or_pathname('foo'), 'w') { |f| f << 'some content' }

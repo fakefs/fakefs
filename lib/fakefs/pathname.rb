@@ -621,13 +621,11 @@ module FakeFS
     #
     # This method has existed since 1.8.1.
     #
-    def each_line(*args, &block) # :yield: line
+    def each_line(*args, **options, &block) # :yield: line
       if block_given?
-        File.open(@path, 'r') do |io|
-          io.each_line(*args, &block)
-        end
+        File.foreach(@path, *args, **options, &block)
       else
-        enum_for(:each_line, *args)
+        enum_for(:each_line, *args, **options)
       end
     end
 
@@ -649,8 +647,8 @@ module FakeFS
     end
 
     # See <tt>IO.readlines</tt>.  Returns all the lines from the file.
-    def readlines(*args)
-      File.readlines(@path, *args)
+    def readlines(*args, **options)
+      File.readlines(@path, *args, **options)
     end
 
     # See <tt>IO.sysopen</tt>. Not supported by fakefs.

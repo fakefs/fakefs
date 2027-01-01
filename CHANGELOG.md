@@ -1,4 +1,5 @@
 ## Next
+- `File.readlines` and `File.foreach` (and the `Pathname` equivalents) accept a separator, a limit, `chomp:` and open options like the real ones
 ## 3.6.0
 - Match brace alternatives spanning different directory depths in `Dir.glob`
 
