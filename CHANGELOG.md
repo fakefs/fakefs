@@ -1,5 +1,6 @@
 ## Next
 - Drop support for ruby 3.2, add ruby 4.1
+- `File.readlines` and `File.foreach` (and the `Pathname` equivalents) accept a separator, a limit, `chomp:` and open options like the real ones
 
 ## 3.6.0
 - Match brace alternatives spanning different directory depths in `Dir.glob`

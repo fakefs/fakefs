@@ -205,24 +205,24 @@ module FakeFS
       file.read(length)
     end
 
-    def self.readlines(path, chomp: false)
-      file = new(path)
+    def self.readlines(path, *args, chomp: false, **options)
+      file = new(path, **options)
       if file.exists?
         FileSystem.find(path).atime = Time.now
-        chomp ? file.readlines.map(&:chomp) : file.readlines
+        file.readlines(*args, chomp: chomp)
       else
         raise Errno::ENOENT
       end
     end
 
-    def self.foreach(path, *args, &block)
-      file = new(path)
+    def self.foreach(path, *args, chomp: false, **options, &block)
+      file = new(path, **options)
       if file.exists?
         FileSystem.find(path).atime = Time.now
         if block_given?
-          file.each_line(*args, &block)
+          file.each_line(*args, chomp: chomp, &block)
         else
-          file.each_line(*args)
+          file.each_line(*args, chomp: chomp)
         end
       else
         raise Errno::ENOENT
