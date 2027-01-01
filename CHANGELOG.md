@@ -1,4 +1,6 @@
 ## Next
+- Drop support for ruby 3.2, add ruby 4.1
+
 ## 3.6.0
 - Match brace alternatives spanning different directory depths in `Dir.glob`
 
