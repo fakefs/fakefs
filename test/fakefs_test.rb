@@ -4294,6 +4294,54 @@ class FakeFSTest < Minitest::Test
     end
   end
 
+  def test_file_chmod_changes_all_given_files
+    perform_with_both_string_paths_and_pathnames do
+      paths = [string_or_pathname('a.txt'), string_or_pathname('b.txt')]
+      FileUtils.touch(paths)
+
+      assert_equal 2, File.chmod(0o600, *paths)
+      assert_equal([0o100600, 0o100600], paths.map { |path| File.stat(path).mode })
+      assert_equal 1, File.chmod(0o644, paths.first)
+      assert_equal([0o100644, 0o100600], paths.map { |path| File.stat(path).mode })
+      assert_equal 0, File.chmod(0o644)
+
+      FileUtils.rm(paths)
+    end
+  end
+
+  def test_file_chmod_applies_symbolic_mode_to_each_file
+    FileUtils.touch(['a.txt', 'b.txt'])
+    File.chmod(0o600, 'a.txt')
+    File.chmod(0o644, 'b.txt')
+
+    assert_equal 2, File.chmod('u+x', 'a.txt', 'b.txt')
+    assert_equal 0o100700, File.stat('a.txt').mode
+    assert_equal 0o100744, File.stat('b.txt').mode
+  end
+
+  def test_file_chmod_raises_for_missing_file
+    FileUtils.touch(['a.txt', 'b.txt'])
+    File.chmod(0o644, 'a.txt', 'b.txt')
+    File.symlink('missing.txt', 'dangling')
+
+    assert_raises(Errno::ENOENT) { File.chmod(0o600, 'dangling') }
+    assert_raises(Errno::ENOENT) { File.chmod('u+x', 'missing.txt') }
+    assert_raises(Errno::ENOENT) { File.chmod(0o600, 'a.txt', 'missing.txt', 'b.txt') }
+    # like the real one, files before the missing one are changed
+    assert_equal 0o100600, File.stat('a.txt').mode
+    assert_equal 0o100644, File.stat('b.txt').mode
+  end
+
+  def test_file_chmod_follows_relative_symlink_inside_symlinked_dir
+    FileUtils.mkdir_p('/app/current/config')
+    FileUtils.touch('/app/current/target')
+    File.symlink('../target', '/app/current/config/link')
+    File.symlink('/app/current/config', '/config')
+
+    assert_equal 1, File.chmod(0o600, '/config/link')
+    assert_equal 0o100600, File.stat('/app/current/target').mode
+  end
+
   def test_file_chown_of_file
     FileUtils.touch 'foo'
 
@@ -4330,6 +4378,54 @@ class FakeFSTest < Minitest::Test
     File.chown(-1, -1, 'foo')
     assert_equal File.stat('foo').uid, 1337
     assert_equal File.stat('foo').gid, 1338
+  end
+
+  def test_file_chown_changes_all_given_files
+    perform_with_both_string_paths_and_pathnames do
+      paths = [string_or_pathname('a.txt'), string_or_pathname('b.txt')]
+      FileUtils.touch(paths)
+      owners = -> { paths.map { |path| [File.stat(path).uid, File.stat(path).gid] } }
+
+      assert_equal 2, File.chown(1337, 1338, *paths)
+      assert_equal [[1337, 1338], [1337, 1338]], owners.call
+      assert_equal 1, File.chown(1, nil, paths.first)
+      assert_equal [[1, 1338], [1337, 1338]], owners.call
+      assert_equal 0, File.chown(1, 1)
+
+      FileUtils.rm(paths)
+    end
+  end
+
+  def test_file_chown_raises_for_missing_file
+    FileUtils.touch(['a.txt', 'b.txt'])
+    File.chown(1, 1, 'a.txt', 'b.txt')
+    File.symlink('missing.txt', 'dangling')
+
+    assert_raises(Errno::ENOENT) { File.chown(1337, 1338, 'dangling') }
+    assert_raises(Errno::ENOENT) { File.chown(nil, nil, 'missing.txt') }
+    assert_raises(Errno::ENOENT) { File.chown(1337, 1338, 'a.txt', 'missing.txt', 'b.txt') }
+    # like the real one, files before the missing one are changed
+    assert_equal 1337, File.stat('a.txt').uid
+    assert_equal 1, File.stat('b.txt').uid
+  end
+
+  def test_file_chown_raises_for_non_integer_owner_without_changing_files
+    FileUtils.touch('a.txt')
+    File.chown(1, 1, 'a.txt')
+
+    assert_raises(TypeError) { File.chown('root', nil, 'a.txt') }
+    assert_raises(TypeError) { File.chown(1337, 'root', 'a.txt') }
+    assert_equal 1, File.stat('a.txt').uid
+  end
+
+  def test_file_chown_follows_relative_symlink_inside_symlinked_dir
+    FileUtils.mkdir_p('/app/current/config')
+    FileUtils.touch('/app/current/target')
+    File.symlink('../target', '/app/current/config/link')
+    File.symlink('/app/current/config', '/config')
+
+    assert_equal 1, File.chown(1337, 1338, '/config/link')
+    assert_equal 1337, File.stat('/app/current/target').uid
   end
 
   def test_file_instance_chown_nil_user_group
