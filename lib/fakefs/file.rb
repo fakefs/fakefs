@@ -296,16 +296,21 @@ module FakeFS
       RealFile.split(path)
     end
 
-    def self.chmod(new_mode, filename)
-      # chmod's mode can either be passed in in absolute mode, or symbolic mode
-      # for reference: https://ruby-doc.org/stdlib-2.2.2/libdoc/fileutils/rdoc/FileUtils.html#method-c-chmod
-      # if the mode is passed in symbolic mode we must convert it to absolute mode
-      is_absolute_mode = new_mode.is_a? Numeric
-      unless is_absolute_mode
-        current_mode = FileSystem.find(filename).mode
-        new_mode = convert_symbolic_chmod_to_absolute(new_mode, current_mode)
+    def self.chmod(new_mode, *filenames)
+      filenames.each do |filename|
+        file = FileSystem.find(filename)
+        # a dangling symlink is found, but has no file to change
+        raise Errno::ENOENT, filename.to_s unless file.respond_to?(:mode=)
+
+        # chmod's mode can either be passed in in absolute mode, or symbolic mode
+        # for reference: https://ruby-doc.org/stdlib-2.2.2/libdoc/fileutils/rdoc/FileUtils.html#method-c-chmod
+        # if the mode is passed in symbolic mode we must convert it to absolute mode
+        is_absolute_mode = new_mode.is_a? Numeric
+        absolute_mode = is_absolute_mode ? new_mode : convert_symbolic_chmod_to_absolute(new_mode, file.mode)
+        file.mode = 0o100000 + absolute_mode
       end
-      FileSystem.find(filename).mode = 0o100000 + new_mode
+
+      filenames.size
     end
 
     # Not exactly right, returns true if the file is chmod +x for owner. In the
@@ -316,17 +321,21 @@ module FakeFS
       (file.mode - 0o100000) & 0o100 != 0
     end
 
-    def self.chown(owner_int, group_int, filename)
-      file = FileSystem.find(filename)
+    def self.chown(owner_int, group_int, *filenames)
+      [owner_int, group_int].compact.each do |id|
+        id.is_a?(Integer) || raise(TypeError, "can't convert String into Integer")
+      end
 
-      if owner_int && owner_int != -1
-        owner_int.is_a?(Integer) || raise(TypeError, "can't convert String into Integer")
-        file.uid = owner_int
+      filenames.each do |filename|
+        file = FileSystem.find(filename)
+        # a dangling symlink is found, but has no file to change
+        raise Errno::ENOENT, filename.to_s unless file.respond_to?(:uid=)
+
+        file.uid = owner_int if owner_int && owner_int != -1
+        file.gid = group_int if group_int && group_int != -1
       end
-      if group_int && group_int != -1
-        group_int.is_a?(Integer) || raise(TypeError, "can't convert String into Integer")
-        file.gid = group_int
-      end
+
+      filenames.size
     end
 
     def self.umask(*args)
