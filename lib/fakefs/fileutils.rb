@@ -164,6 +164,7 @@ module FakeFS
         # This last bit is a total abuse and should be thought hard
         # about and cleaned up.
         if new_dir
+          new_dir = new_dir.entry
           if src.to_s.end_with?('/.')
             dir.entries.each do |f|
               copy = f.clone(new_dir)

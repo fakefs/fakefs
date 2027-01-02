@@ -416,6 +416,31 @@ class FakeFSTest < Minitest::Test
     end
   end
 
+  def test_can_create_files_and_directories_in_a_symlinked_directory
+    perform_with_both_string_paths_and_pathnames do
+      FileUtils.mkdir_p(string_or_pathname('/app/releases/1'))
+      FileUtils.ln_s(string_or_pathname('releases/1'), string_or_pathname('/app/current'))
+
+      File.write(string_or_pathname('/app/current/file'), 'foo')
+      FileUtils.cp(string_or_pathname('/app/current/file'), string_or_pathname('/app/current/copy'))
+      FileUtils.mkdir_p(string_or_pathname('/app/current/dir/subdir'))
+
+      assert_equal ['copy', 'dir', 'dir/subdir', 'file'], Dir.glob('**/*', base: '/app/releases/1')
+      assert_equal 'foo', File.read(string_or_pathname('/app/releases/1/copy'))
+      FileUtils.rm_r(string_or_pathname('/app'))
+    end
+  end
+
+  def test_can_delete_a_directory_copied_into_a_symlinked_directory
+    FileUtils.mkdir_p(['/app/releases/1', '/assets'])
+    FileUtils.ln_s('releases/1', '/app/current')
+
+    FileUtils.cp_r('/assets', '/app/current')
+    FileUtils.rm_r('/app/releases/1/assets')
+
+    assert_empty Dir.children('/app/releases/1')
+  end
+
   def test_symlink_to_symlinks_should_raise_error_if_dir_doesnt_exist
     perform_with_both_string_paths_and_pathnames do
       FileUtils.mkdir_p(target = string_or_pathname('/path/to/foo/target'))
