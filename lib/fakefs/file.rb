@@ -1070,9 +1070,7 @@ module FakeFS
       dirname = RealFile.dirname @path
 
       unless dirname == '.'
-        dir = FileSystem.find dirname
-
-        raise Errno::ENOENT, path.to_s unless dir.is_a? FakeDir
+        raise Errno::ENOENT, path.to_s unless File.directory?(dirname)
       end
 
       @file = FileSystem.add(path, FakeFile.new)

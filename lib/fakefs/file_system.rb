@@ -62,6 +62,7 @@ module FakeFS
       d = parts[0...-1].reduce(fs) do |dir, part|
         assert_dir dir[part] if dir[part]
         dir[part] ||= FakeDir.new(part, dir)
+        dir[part].entry
       end
 
       assert_dir d
@@ -292,7 +293,7 @@ module FakeFS
     end
 
     def assert_dir(dir)
-      raise Errno::EEXIST, dir.name unless dir.is_a?(FakeDir)
+      raise Errno::EEXIST, dir.name unless File.directory?(dir)
     end
   end
 end
